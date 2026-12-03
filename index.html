@@ -185,6 +185,15 @@ button:focus-visible, input:focus-visible, label:focus-within { outline: 3px sol
 .sheet-head { display: flex; align-items: center; gap: 12px; }
 .sheet-head h2 { font-family: var(--font-display); font-size: 20px; margin: 0 auto 0 0; }
 .sheet p { margin: 0; color: var(--muted); font-size: 14px; }
+.pickfile { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 12px; background: var(--ink); color: var(--paper); cursor: pointer; }
+.pickfile svg { width: 28px; height: 28px; flex: none; }
+.pickfile span { font-size: 14px; line-height: 1.35; }
+.pickfile b { font-size: 16px; }
+.pickfile input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.picklabel { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) !important; margin: 4px 0 -4px !important; }
+.shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.shapebtn { min-height: 92px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 13px; padding: 8px; }
+.shapebtn svg { width: 40px; height: 40px; }
 .cuts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
 .cut { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px; display: grid; gap: 6px; min-width: 0; }
 .cut .img {
@@ -237,11 +246,10 @@ button:focus-visible, input:focus-visible, label:focus-within { outline: 3px sol
 <div class="app">
   <header class="top">
     <div class="brand">Scan <span>Remix</span></div>
-    <label class="tbtn open" title="Open a scan file">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-      <span>Open scan</span>
-      <input type="file" id="file" accept=".glb,.gltf,.obj">
-    </label>
+    <button class="tbtn open" id="openPicker" title="Open a scan or a shape">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Open</span>
+    </button>
     <button class="tbtn icon" id="undo" aria-label="Undo" title="Undo" disabled>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>
     </button>
@@ -333,6 +341,24 @@ button:focus-visible, input:focus-visible, label:focus-within { outline: 3px sol
   </section>
 </div>
 
+<div class="drawer" id="picker" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+    <div class="sheet-head">
+      <h2 id="pickTitle">Open something to remix</h2>
+      <button class="tbtn" id="closePicker">Close</button>
+    </div>
+    <label class="pickfile" for="file">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      <span><b>Open your scan</b><br>A GLB or OBJ file from your scanning app</span>
+      <input type="file" id="file" accept=".glb,.gltf,.obj">
+    </label>
+    <p class="picklabel">Shapes for your altar</p>
+    <div class="shapes" id="shapeGrid"></div>
+    <p class="picklabel">Sample</p>
+    <div class="shapes"><button class="shapebtn" id="pickDoll"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 22l2.2-11h5.6L17 22z" fill="#6b6f6c"/><circle cx="12" cy="7" r="4.6" fill="#3f4341"/><circle cx="10.2" cy="7" r="1.5" fill="#f4f4f1"/><circle cx="13.8" cy="7" r="1.5" fill="#f4f4f1"/></svg><span>Doll scan</span></button></div>
+  </div>
+</div>
+
 <div class="drawer" id="drawer" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cutsTitle">
     <div class="sheet-head">
@@ -379,6 +405,8 @@ button:focus-visible, input:focus-visible, label:focus-within { outline: 3px sol
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/OBJLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/BufferGeometryUtils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/modifiers/TessellateModifier.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 (function () {
@@ -908,7 +936,99 @@ button:focus-visible, input:focus-visible, label:focus-within { outline: 3px sol
         : 'This file did not open. Try exporting it as a single GLB file.');
     }
   }
-  $('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f) loadFile(f); e.target.value = ''; });
+  $('#file').addEventListener('change', e => { const f = e.target.files[0]; closePicker(); if (f) loadFile(f); e.target.value = ''; });
+
+  // ---------- open picker + altar shapes ----------
+  const picker = $('#picker');
+  function openPicker() { picker.hidden = false; $('#closePicker').focus(); }
+  function closePicker() { if (picker.hidden) return; picker.hidden = true; $('#openPicker').focus(); }
+  $('#openPicker').addEventListener('click', openPicker);
+  $('#closePicker').addEventListener('click', closePicker);
+  picker.addEventListener('click', e => { if (e.target === picker) closePicker(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !picker.hidden) closePicker(); });
+
+  // swap in a new object; cutouts already taken are kept
+  function openObject(obj, name) {
+    userOpened = true;
+    defs.forEach(d => { P[d.id] = d.val; });
+    useObject(obj, name); syncShapeUI(); setView('front');
+    toast('Opened ' + name.replace(/^Sample: /, '') + '. Your cutouts are kept.');
+  }
+
+  // Flat outlines become thick, beveled pieces, then get split into small triangles
+  // so twist, melt and the brushes have enough points to bend smoothly.
+  function solid(geo) {
+    geo.deleteAttribute('uv'); geo.deleteAttribute('normal');
+    geo = THREE.BufferGeometryUtils.mergeVertices(geo, 1e-4);
+    if (THREE.TessellateModifier) {
+      geo = new THREE.TessellateModifier(0.07, 8).modify(geo);
+      geo = THREE.BufferGeometryUtils.mergeVertices(geo, 1e-4);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+  const extrude = sh => solid(new THREE.ExtrudeGeometry(sh, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.05, bevelSegments: 3, curveSegments: 40 }));
+  const mat = hex => new THREE.MeshStandardMaterial({ color: hex, roughness: 0.75, metalness: 0 });
+  function starShape(points, rOut, rIn) {
+    const s = new THREE.Shape();
+    for (let i = 0; i < points * 2; i++) {
+      const r = i % 2 ? rIn : rOut, a = Math.PI / 2 + i * Math.PI / points;
+      i ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    s.closePath(); return s;
+  }
+  const SHAPES = [
+    { id: 'star', name: 'Star', svg: '<path d="M12 2.5l2.8 6.3 6.7.6-5.1 4.5 1.5 6.6L12 17l-5.9 3.5 1.5-6.6-5.1-4.5 6.7-.6z" fill="#f2c230"/>',
+      make: () => new THREE.Mesh(extrude(starShape(5, 1, 0.42)), mat(0xf2c230)) },
+    { id: 'sunburst', name: 'Sunburst', svg: '<path d="M12 1l1.6 4 3.4-2.6-.6 4.3 4.3-.6L18.1 9.5l4 1.6-4 1.6 2.6 3.4-4.3-.6.6 4.3-3.4-2.6-1.6 4-1.6-4L7 19.8l.6-4.3-4.3.6L5.9 12.7l-4-1.6 4-1.6L3.3 6.1l4.3.6L7 2.4l3.4 2.6z" fill="#ff6c2f"/>',
+      make: () => new THREE.Mesh(extrude(starShape(16, 1, 0.74)), mat(0xff6c2f)) },
+    { id: 'arch', name: 'Arch', svg: '<path d="M5 22V10a7 7 0 0 1 14 0v12z" fill="#0078bf"/>',
+      make: () => {
+        const s = new THREE.Shape(); s.moveTo(-0.62, -1); s.lineTo(0.62, -1); s.lineTo(0.62, 0.38);
+        s.absarc(0, 0.38, 0.62, 0, Math.PI, false); s.lineTo(-0.62, -1);
+        return new THREE.Mesh(extrude(s), mat(0x0078bf));
+      } },
+    { id: 'moon', name: 'Moon', svg: '<path d="M15 3a9 9 0 1 0 6 15.7A8 8 0 0 1 15 3z" fill="#d9cfa8"/>',
+      make: () => {
+        const a = Math.atan2(0.8372, 0.546875), b = Math.atan2(0.8372, 0.146875), s = new THREE.Shape();
+        s.absarc(0, 0, 1, a, Math.PI * 2 - a, false); s.absarc(0.4, 0, 0.85, Math.PI * 2 - b, b, true);
+        const m = new THREE.Mesh(extrude(s), mat(0xd9cfa8)); m.rotation.z = -0.35; return m;
+      } },
+    { id: 'heart', name: 'Heart', svg: '<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#ff48b0"/>',
+      make: () => {
+        const s = new THREE.Shape(); s.moveTo(0, -0.9);
+        s.bezierCurveTo(-0.35, -0.6, -1, -0.2, -1, 0.3); s.bezierCurveTo(-1, 0.75, -0.6, 0.98, -0.32, 0.98);
+        s.bezierCurveTo(-0.12, 0.98, 0, 0.84, 0, 0.66); s.bezierCurveTo(0, 0.84, 0.12, 0.98, 0.32, 0.98);
+        s.bezierCurveTo(0.6, 0.98, 1, 0.75, 1, 0.3); s.bezierCurveTo(1, -0.2, 0.35, -0.6, 0, -0.9);
+        return new THREE.Mesh(extrude(s), mat(0xff48b0));
+      } },
+    { id: 'flower', name: 'Flower', svg: '<path d="M12 2a3.4 3.4 0 0 1 3.2 4.6 3.4 3.4 0 0 1 4.6 4.9 3.4 3.4 0 0 1-1.8 5.6 3.4 3.4 0 0 1-6 2.4 3.4 3.4 0 0 1-6-2.4 3.4 3.4 0 0 1-1.8-5.6 3.4 3.4 0 0 1 4.6-4.9A3.4 3.4 0 0 1 12 2z" fill="#00a95c"/><circle cx="12" cy="12" r="2.6" fill="#f2c230"/>',
+      make: () => {
+        const s = new THREE.Shape(), N = 240;
+        for (let i = 0; i <= N; i++) {
+          const t = i / N * Math.PI * 2, r = 0.5 + 0.5 * Math.abs(Math.cos(2.5 * (t - Math.PI / 2)));
+          i ? s.lineTo(Math.cos(t) * r, Math.sin(t) * r) : s.moveTo(Math.cos(t) * r, Math.sin(t) * r);
+        }
+        const g = new THREE.Group(); g.add(new THREE.Mesh(extrude(s), mat(0x00a95c)));
+        const c = new THREE.Mesh(solid(new THREE.SphereGeometry(0.26, 32, 16)), mat(0xf2c230)); c.scale.z = 0.6; c.position.z = 0.28; g.add(c);
+        return g;
+      } },
+    { id: 'candle', name: 'Candle', svg: '<rect x="8" y="10" width="8" height="12" rx="1" fill="#efe6d2" stroke="#c9bfa6"/><path d="M12 2c2.2 2.6 2.6 4.4 2.6 5.4a2.6 2.6 0 0 1-5.2 0C9.4 6.4 9.8 4.6 12 2z" fill="#ff6c2f"/>',
+      make: () => {
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(solid(new THREE.CylinderGeometry(0.36, 0.38, 1.5, 48, 30)), mat(0xefe6d2)); body.position.y = -0.35; g.add(body);
+        const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24; pts.push(new THREE.Vector2(Math.sin(Math.PI * t) * 0.17 * (1 - t * 0.55), t * 0.62)); }
+        const flame = new THREE.Mesh(solid(new THREE.LatheGeometry(pts, 32)), mat(0xff6c2f)); flame.position.y = 0.48; g.add(flame);
+        return g;
+      } }
+  ];
+  const grid = $('#shapeGrid');
+  SHAPES.forEach(sh => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'shapebtn';
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${sh.svg}</svg><span>${sh.name}</span>`;
+    b.addEventListener('click', () => { closePicker(); openObject(sh.make(), sh.name); });
+    grid.appendChild(b);
+  });
   ['dragenter', 'dragover'].forEach(t => stage.addEventListener(t, e => { e.preventDefault(); stage.classList.add('drag'); }));
   ['dragleave', 'drop'].forEach(t => stage.addEventListener(t, e => { e.preventDefault(); stage.classList.remove('drag'); }));
   stage.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
@@ -1306,10 +1426,15 @@ button:focus-visible, input:focus-visible, label:focus-within { outline: 3px sol
   // Claude artifacts can't serve .glb files, so there the scan sits beside the page as base64 text
   const getB64 = () => fetch('doll_01.glb.b64.txt').then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
     .then(t => { const bin = atob(t.trim()), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; });
-  getBin().catch(getB64)
-    .then(parseGLB)
-    .then(obj => { if (!userOpened) { useObject(obj, 'Sample: doll scan'); syncShapeUI(); setView('front'); } })
+  let dollObj = null;
+  const loadDoll = () => dollObj ? Promise.resolve(dollObj) : getBin().catch(getB64).then(parseGLB).then(o => (dollObj = o));
+  loadDoll()
+    .then(obj => { if (!userOpened) { useObject(obj.clone(), 'Sample: doll scan'); syncShapeUI(); setView('front'); } })
     .catch(() => { if (!userOpened) { useObject(samplePot(), 'Sample: hand-built pot'); syncShapeUI(); setView('front'); } });
+  $('#pickDoll').addEventListener('click', () => {
+    closePicker();
+    loadDoll().then(obj => openObject(obj.clone(), 'Sample: doll scan')).catch(() => toast('The sample scan did not load.'));
+  });
   (function loop() {
     requestAnimationFrame(loop);
     brushTick();

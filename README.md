@@ -5,6 +5,7 @@ A one-screen browser studio for remixing 3D scans and turning them into printabl
 ## What it does
 
 - **Open a scan** (GLB, or OBJ without color) from a phone scanning app such as Scaniverse, or drop it on the mat.
+- **Altar shapes:** the Open menu also has ready-made 3D shapes for building altars and vision boards: star, sunburst, arch, moon, heart, flower and candle. They twist, melt and sculpt like any scan.
 - **Shape:** twist, bend, melt, lumpy, puff up, stretch, glitch, or "Surprise me."
 - **Sculpt:** pull out, push in, and smooth brushes, with size and strength.
 - **Look:** the scan's original colors, clay, wireframe, or silhouette in risograph ink colors or any color, or **your photo** wrapped onto the scan (around it or flat from the front, repeated 1, 2 or 4 times).
