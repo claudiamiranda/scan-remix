@@ -22,6 +22,10 @@ For the most room, add it to the Home Screen so it opens full-screen without bro
 - **iPhone / iPad (Safari):** tap Share, then **Add to Home Screen**.
 - **Android (Chrome):** open the ⋮ menu, then **Add to Home screen** or **Install app**.
 
+## Works offline
+
+After it has been opened once with an internet connection, the app, its libraries and the sample scan are saved on the device, so it keeps working on shaky Wi-Fi or with no connection at all (for example while a phone is joined to a printer's direct Wi-Fi). Open it once on each device before the workshop.
+
 ## Run it
 
 It is a single `index.html` with no build step, plus `doll_01.glb`, a scan of a doll that loads as the sample. Open it in a browser, or turn on GitHub Pages for this repository (Settings → Pages → deploy from the `main` branch, root folder).
