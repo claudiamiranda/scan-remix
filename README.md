@@ -1,5 +1,7 @@
 # Scan Remix
 
+**Open it:** [scanremix.ghostmeat.xyz](https://scanremix.ghostmeat.xyz)
+
 A one-screen browser studio for remixing 3D scans and turning them into printable collage cutouts. Built for a hands-on scanning and collage workshop at Big Wonder, a youth makerspace in Oakland.
 
 ## What it does
@@ -28,6 +30,6 @@ After it has been opened once with an internet connection, the app, its librarie
 
 ## Run it
 
-It is a single `index.html` with no build step, plus `doll_01.glb`, a scan of a doll that loads as the sample. Open it in a browser, or turn on GitHub Pages for this repository (Settings → Pages → deploy from the `main` branch, root folder).
+It is a single `index.html` with no build step, plus `doll_01.glb`, a scan of a doll that loads as the sample. Open it in a browser, or use the live copy at scanremix.ghostmeat.xyz, served by GitHub Pages from the `main` branch.
 
 Uses [three.js](https://threejs.org) r147 and [jsPDF](https://github.com/parallax/jsPDF) 2.5.1 from CDNs, so it needs an internet connection on first load.
